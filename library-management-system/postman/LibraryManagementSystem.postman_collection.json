@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "Library Management System API",
+    "description": "Complete API collection for the Library Management System. Import this file into Postman. Set the base_url variable to http://localhost:5000 and use the login endpoints to get tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000" },
+    { "key": "member_token", "value": "" },
+    { "key": "librarian_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "book_id", "value": "" },
+    { "key": "borrow_id", "value": "" },
+    { "key": "member_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (Member)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Member\",\n  \"email\": \"member@test.com\",\n  \"password\": \"Member@123\",\n  \"phone\": \"1234567890\",\n  \"address\": \"123 Library Street\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login — Admin",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.token) pm.collectionVariables.set('admin_token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@library.com\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login — Librarian",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.token) pm.collectionVariables.set('librarian_token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"librarian@library.com\",\n  \"password\": \"Lib@1234\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login — Member",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.token) pm.collectionVariables.set('member_token', json.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"member@test.com\",\n  \"password\": \"Member@123\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/auth/profile", "host": ["{{base_url}}"], "path": ["api", "auth", "profile"] }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Member Name\",\n  \"phone\": \"9876543210\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/profile", "host": ["{{base_url}}"], "path": ["api", "auth", "profile"] }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Member@123\",\n  \"newPassword\": \"NewPass@456\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/reset-password", "host": ["{{base_url}}"], "path": ["api", "auth", "reset-password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books (Search & View)",
+      "item": [
+        {
+          "name": "Get All Books",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/books", "host": ["{{base_url}}"], "path": ["api", "books"] }
+          }
+        },
+        {
+          "name": "Search Books",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/books?search=gatsby", "host": ["{{base_url}}"], "path": ["api", "books"], "query": [{ "key": "search", "value": "gatsby" }] }
+          }
+        },
+        {
+          "name": "Filter Books by Genre",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/books?genre=Technology", "host": ["{{base_url}}"], "path": ["api", "books"], "query": [{ "key": "genre", "value": "Technology" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog Management",
+      "item": [
+        {
+          "name": "Add Book (Librarian)",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.book) pm.collectionVariables.set('book_id', json.book._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Design Patterns\",\n  \"author\": \"Gang of Four\",\n  \"isbn\": \"978-0-20-163361-5\",\n  \"genre\": \"Technology\",\n  \"description\": \"Elements of Reusable Object-Oriented Software\",\n  \"totalCopies\": 3,\n  \"publishedYear\": 1994,\n  \"publisher\": \"Addison-Wesley\"\n}" },
+            "url": { "raw": "{{base_url}}/api/catalog", "host": ["{{base_url}}"], "path": ["api", "catalog"] }
+          }
+        },
+        {
+          "name": "Update Book (Librarian)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated description for the book.\",\n  \"totalCopies\": 5\n}" },
+            "url": { "raw": "{{base_url}}/api/catalog/{{book_id}}", "host": ["{{base_url}}"], "path": ["api", "catalog", "{{book_id}}"] }
+          }
+        },
+        {
+          "name": "Delete Book (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/catalog/{{book_id}}", "host": ["{{base_url}}"], "path": ["api", "catalog", "{{book_id}}"] }
+          }
+        },
+        {
+          "name": "Add Book (Admin)",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.book) pm.collectionVariables.set('book_id', json.book._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction to Algorithms\",\n  \"author\": \"Thomas H. Cormen\",\n  \"isbn\": \"978-0-26-203384-8\",\n  \"genre\": \"Technology\",\n  \"totalCopies\": 2\n}" },
+            "url": { "raw": "{{base_url}}/api/catalog", "host": ["{{base_url}}"], "path": ["api", "catalog"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrowing",
+      "item": [
+        {
+          "name": "Borrow Book (Member)",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.borrow) pm.collectionVariables.set('borrow_id', json.borrow._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"bookId\": \"{{book_id}}\"\n}" },
+            "url": { "raw": "{{base_url}}/api/borrow", "host": ["{{base_url}}"], "path": ["api", "borrow"] }
+          }
+        },
+        {
+          "name": "Get My Borrows (Member)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow", "host": ["{{base_url}}"], "path": ["api", "borrow"] }
+          }
+        },
+        {
+          "name": "Get All Borrows (Librarian)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow", "host": ["{{base_url}}"], "path": ["api", "borrow"] }
+          }
+        },
+        {
+          "name": "Renew Borrow (Member)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow/{{borrow_id}}/renew", "host": ["{{base_url}}"], "path": ["api", "borrow", "{{borrow_id}}", "renew"] }
+          }
+        },
+        {
+          "name": "Return Book (Member)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow/{{borrow_id}}/return", "host": ["{{base_url}}"], "path": ["api", "borrow", "{{borrow_id}}", "return"] }
+          }
+        },
+        {
+          "name": "Return Book (Librarian)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow/{{borrow_id}}/return", "host": ["{{base_url}}"], "path": ["api", "borrow", "{{borrow_id}}", "return"] }
+          }
+        },
+        {
+          "name": "Get Overdue Borrows (Librarian)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow/overdue", "host": ["{{base_url}}"], "path": ["api", "borrow", "overdue"] }
+          }
+        },
+        {
+          "name": "Get Overdue Borrows (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/borrow/overdue", "host": ["{{base_url}}"], "path": ["api", "borrow", "overdue"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Member Management",
+      "item": [
+        {
+          "name": "Get All Members (Librarian)",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json(); if(json.members && json.members.length > 0) pm.collectionVariables.set('member_id', json.members[0]._id);"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "url": { "raw": "{{base_url}}/api/members", "host": ["{{base_url}}"], "path": ["api", "members"] }
+          }
+        },
+        {
+          "name": "Get All Members (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/members", "host": ["{{base_url}}"], "path": ["api", "members"] }
+          }
+        },
+        {
+          "name": "Suspend Member (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" },
+            "url": { "raw": "{{base_url}}/api/members/{{member_id}}/status", "host": ["{{base_url}}"], "path": ["api", "members", "{{member_id}}", "status"] }
+          }
+        },
+        {
+          "name": "Activate Member (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": { "raw": "{{base_url}}/api/members/{{member_id}}/status", "host": ["{{base_url}}"], "path": ["api", "members", "{{member_id}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases (403 & 401 tests)",
+      "item": [
+        {
+          "name": "Member tries to Add Book (should 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Unauthorized Book\",\n  \"author\": \"None\",\n  \"isbn\": \"000-0-00-000000-0\"\n}" },
+            "url": { "raw": "{{base_url}}/api/catalog", "host": ["{{base_url}}"], "path": ["api", "catalog"] }
+          }
+        },
+        {
+          "name": "Librarian tries to Delete Book (should 403)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "url": { "raw": "{{base_url}}/api/catalog/{{book_id}}", "host": ["{{base_url}}"], "path": ["api", "catalog", "{{book_id}}"] }
+          }
+        },
+        {
+          "name": "No Token (should 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/api/books", "host": ["{{base_url}}"], "path": ["api", "books"] }
+          }
+        },
+        {
+          "name": "Librarian tries to suspend member (should 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{librarian_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" },
+            "url": { "raw": "{{base_url}}/api/members/{{member_id}}/status", "host": ["{{base_url}}"], "path": ["api", "members", "{{member_id}}", "status"] }
+          }
+        }
+      ]
+    }
+  ]
+}
